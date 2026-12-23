@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  Check, ChevronLeft, ChevronRight, Download, FileText, Laptop,
+  Check, ChevronLeft, ChevronRight, Download, FileText,
   Search, SquarePen, X, Maximize2, Minimize2, NotebookPen, BookOpen, CheckCheck,
 } from "lucide-react";
+import Backups from "./backups";
 import PaperView from "./paper-view";
 import { useNotes } from "./use-notes";
 import { byId, countPages, empty, papers, type Entries, type Paper } from "./library";
@@ -136,9 +137,9 @@ export default function ReadingRoom() {
     <header className="mast"><div className="wrap top">
       <a className="brand" href="#library"><span className="logo" aria-hidden="true"/>Crypto Notes</a>
       <div className="headerRight">
-        <span className="storage" title="Notes stay in this browser profile. Export a copy before clearing site data or switching devices."><Laptop size={16}/>Notes stay in this browser</span>
+        <Backups entries={entries} edit={notes.edit} ready={ready} blocked={Boolean(failure)}/>
         <button className="export" onClick={() => exportNotes(papers, entries)} disabled={!ready}
-          title="Download the reading list and all notes as Markdown"><Download size={16}/>Export notes</button>
+          aria-label="Export notes" title="Download the reading list and all notes as Markdown"><Download size={16}/><span>Export notes</span></button>
       </div>
     </div></header>
     {flash}

@@ -80,7 +80,7 @@ export function useNotes() {
       if (!same(base,previous) && !same(draft,previous)) {
         conflicts.current[id] = previous;
         publish(id,draft,"conflict");
-        return;
+        return false;
       }
       const next = {...draft, version:previous.version+1,updated:Date.now()};
       localStorage.setItem(prefix + id, JSON.stringify(next));
@@ -88,13 +88,14 @@ export function useNotes() {
       delete conflicts.current[id];
       pending.current.delete(id);
       publish(id,next,"saved");
-    } catch {publish(id,draft,"error");}
+      return true;
+    } catch {publish(id,draft,"error");return false;}
   }
 
   function edit(id: string, change: Partial<Pick<Entry,"read"|"body">>, _immediate = true) {
-    if (loading !== "ready" || !byId.has(id)) return;
+    if (loading !== "ready" || !byId.has(id)) return false;
     current.current[id] = {...(current.current[id] || empty), ...change};
-    save(id);
+    return save(id);
   }
 
   function resolve(id: string, keepDraft: boolean) {
