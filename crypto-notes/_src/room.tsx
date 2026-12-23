@@ -10,8 +10,9 @@ import PaperView from "./paper-view";
 import { useNotes } from "./use-notes";
 import { byId, countPages, empty, papers, type Entries, type Paper } from "./library";
 
-const kinds = ["All papers", "With notes", "Read"] as const;
-type Kind = (typeof kinds)[number];
+const filterLinks = { "All papers": "#library", "New": "#new", "With notes": "#notes", "Read": "#read" } as const;
+type Kind = keyof typeof filterLinks;
+const kinds = Object.keys(filterLinks) as Kind[];
 const hasNotes = (entries: Entries, p: Paper) => Boolean(entries[p.id]?.body.trim());
 const pathFor = (p: Paper) => "#paper-" + p.id;
 const isMatch = (value: string) => value.toLowerCase().replaceAll("’", "'").replace(/\s+/g, " ").trim();
@@ -84,6 +85,8 @@ export default function ReadingRoom() {
 
   useEffect(() => {
     function change() {
+      const selected = kinds.find(kind => filterLinks[kind] === location.hash);
+      if (selected) setFilter(selected);
       const id = location.hash.replace(/^#paper-/, "");
       const next = byId.get(id);
       if (next && !lastPaper.current) lastY.current = window.scrollY;
@@ -120,11 +123,22 @@ export default function ReadingRoom() {
     return () => window.removeEventListener("keydown", shortcut);
   }, [active, flush]);
 
-  const counts = [papers.length, papers.filter(p => hasNotes(entries, p)).length, papers.filter(p => entries[p.id]?.read).length];
+  function chooseFilter(kind: Kind) {
+    setFilter(kind);
+    if (location.hash !== "#connect-backup") {
+      history.replaceState(history.state, "", filterLinks[kind]);
+    }
+  }
+
+  const groups: Record<Kind, Paper[]> = {
+    "All papers": papers,
+    "New": papers.filter(p => p.added),
+    "With notes": papers.filter(p => hasNotes(entries, p)),
+    "Read": papers.filter(p => entries[p.id]?.read),
+  };
   const term = isMatch(query);
-  const results = papers.filter(p =>
-    (filter === "All papers" || (filter === "With notes" ? hasNotes(entries, p) : entries[p.id]?.read)) &&
-    (!term || isMatch(p.title + " #" + p.id + " " + (entries[p.id]?.body || "")).includes(term))
+  const results = groups[filter].filter(p =>
+    !term || isMatch(p.title + " #" + p.id + " " + (entries[p.id]?.body || "")).includes(term)
   );
   const currentIndex = activePaper ? papers.indexOf(activePaper) : -1;
   const conflict = notes.conflict(active);
@@ -153,8 +167,8 @@ export default function ReadingRoom() {
       </section>
       <div className="controls">
         <div className="filters" role="group" aria-label="Filter papers">
-          {kinds.map((kind, i) => <button key={kind} aria-pressed={filter === kind} onClick={() => setFilter(kind)}>
-            {kind} <span>{counts[i]}</span>
+          {kinds.map(kind => <button key={kind} aria-pressed={filter === kind} onClick={() => chooseFilter(kind)}>
+            {kind} <span>{groups[kind].length}</span>
           </button>)}
         </div>
         <div className="search">
@@ -191,13 +205,13 @@ export default function ReadingRoom() {
         {term ? <Search/> : filter === "Read" ? <BookOpen/> : <NotebookPen/>}
         <h2>{term ? "No matching papers" : filter === "Read" ? "No papers marked as read" : "No notes yet"}</h2>
         <p>{term ? "Try a different title, paper number, or phrase." : filter === "Read" ? "Select the circle beside a paper to mark it as read." : "Choose a paper and select Add notes to start writing."}</p>
-        <button className="noteButton" onClick={() => {setFilter("All papers");setQuery("");}}>Show all papers</button>
+        <button className="noteButton" onClick={() => {chooseFilter("All papers");setQuery("");}}>Show all papers</button>
       </div>}
       <footer><a href="https://github.com/anthropics/crypto-notes" target="_blank" rel="noreferrer">Anthropic Crypto Notes on GitHub</a>
-        <span>{counts[2]} of {papers.length} read</span></footer>
+        <span>{groups.Read.length} of {papers.length} read</span></footer>
     </main> : <main className="reader wrap">
       <nav className="readerNav" aria-label="Paper navigation">
-        <a href="#library"><ChevronLeft size={17}/>Reading list</a>
+        <a href={filterLinks[filter]}><ChevronLeft size={17}/>Reading list</a>
         <div>
           {currentIndex > 0 && <a href={pathFor(papers[currentIndex - 1])} aria-label="Previous paper" title="Previous paper"><ChevronLeft size={18}/></a>}
           <span>{currentIndex + 1} of {papers.length}</span>

@@ -96,5 +96,101 @@
     "title": "Public-Key Encryption from Number Partitioning",
     "pdf": "./papers/000066-pke-from-number-partitioning.pdf",
     "pages": 15
+  },
+  {
+    "id": "000089",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000089-unconditional-pke-constant-depth",
+    "title": "Unconditional Public-Key Encryption in Constant Depth",
+    "pdf": "./papers/000089-unconditional-pke-constant-depth.pdf",
+    "pages": 27,
+    "added": true
+  },
+  {
+    "id": "000118",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000118-secret-sharing-superlinear-shares",
+    "title": "Secret Sharing Needs Superlinear Shares",
+    "pdf": "./papers/000118-secret-sharing-superlinear-shares.pdf",
+    "pages": 27,
+    "added": true
+  },
+  {
+    "id": "000036",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000036-goldreich-from-sparse-lpn",
+    "title": "Goldreich’s Generator from Sparse LPN",
+    "pdf": "./papers/000036-goldreich-from-sparse-lpn.pdf",
+    "pages": 16,
+    "added": true
+  },
+  {
+    "id": "000070",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000070-pke-from-worst-case-sparse-lpn",
+    "title": "Public-Key Encryption from Sparse LPN with a Worst-Case Matrix",
+    "pdf": "./papers/000070-pke-from-worst-case-sparse-lpn.pdf",
+    "pages": 25,
+    "added": true
+  },
+  {
+    "id": "000113",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000113-aes-like-t-wise-independence",
+    "title": "AES with Independent Round Keys Is Almost t-wise Independent",
+    "pdf": "./papers/000113-aes-like-t-wise-independence.pdf",
+    "pages": 33,
+    "added": true
+  },
+  {
+    "id": "000119",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000119-low-degree-dealers-exponential-shares",
+    "title": "Low-Degree Dealers Need Exponential Shares",
+    "pdf": "./papers/000119-low-degree-dealers-exponential-shares.pdf",
+    "pages": 13,
+    "added": true
+  },
+  {
+    "id": "000132",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000132-pke-perfect-correctness",
+    "title": "Perfect Correctness from Subexponential Security",
+    "pdf": "./papers/000132-pke-perfect-correctness.pdf",
+    "pages": 22,
+    "added": true
+  },
+  {
+    "id": "000128",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000128-lossy-tdf-from-io-szk",
+    "title": "Lossy Trapdoor Functions from Obfuscation and Worst-Case Hardness",
+    "pdf": "./papers/000128-lossy-tdf-from-io-szk.pdf",
+    "pages": 30,
+    "added": true
+  },
+  {
+    "id": "000120",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000120-long-secrets-cheap-sharing",
+    "title": "Almost Every Access Structure Is Cheap for Long Secrets",
+    "pdf": "./papers/000120-long-secrets-cheap-sharing.pdf",
+    "pages": 18,
+    "added": true
+  },
+  {
+    "id": "000116",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000116-spn-prp-from-lpn",
+    "title": "A Substitution-Permutation Network with a Security Proof from LPN",
+    "pdf": "./papers/000116-spn-prp-from-lpn.pdf",
+    "pages": 33,
+    "added": true
+  },
+  {
+    "id": "000114",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000114-t-wise-independence-linear-rounds",
+    "title": "t-wise Independence in O(t) Rounds",
+    "pdf": "./papers/000114-t-wise-independence-linear-rounds.pdf",
+    "pages": 34,
+    "added": true
+  },
+  {
+    "id": "000054",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000054-nash-hardness-from-lpn",
+    "title": "Finding a Nash Equilibrium Is Hard If LPN Is",
+    "pdf": "./papers/000054-nash-hardness-from-lpn.pdf",
+    "pages": 22,
+    "added": true
   }
 ]
