@@ -3,16 +3,13 @@ import { Cloud, CloudCheck, Download, Upload, X } from "lucide-react";
 import { capture, parseSnapshot, readFile, download, type Snapshot } from "./backup-format";
 import { type Entries, type Entry } from "./library";
 
-// Pin the authorized dashboard origin without publishing its personal address.
-const allowed = "d4b639eb201db32db419b00462aed5aa8f6f44c10798bc922c3914a8f4a8c0ae";
+// A fixed login destination is available before the first backup. Authentication
+// stays on the private site, and each message must come from the paired window.
+const dashboardOrigin = location.origin === "http://127.0.0.1:5188"
+  ? "http://127.0.0.1:5193"
+  : "https://crypto-reading-room-vv.vinod-nathan.chatgpt.site";
+const dashboardUrl = dashboardOrigin + "/backups";
 const countLabel=(n:number,label:string)=>n+" "+label+(n===1?"":"s");
-const storageKey = "mlcrypto:backup-dashboard-v1";
-async function trusted(origin:string) {
-  if (location.origin==="http://127.0.0.1:5188") return origin==="http://127.0.0.1:5193";
-  if (location.origin!=="https://mlcrypto.mit.edu" || !origin.startsWith("https://")) return false;
-  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(origin));
-  return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("")===allowed;
-}
 
 export default function Backups({entries, edit, ready, blocked}:{
   entries:Entries; edit:(id:string,change:Partial<Pick<Entry,"body"|"read">>)=>boolean;
@@ -21,7 +18,9 @@ export default function Backups({entries, edit, ready, blocked}:{
   const box=useRef<HTMLDialogElement>(null);
   const input=useRef<HTMLInputElement>(null);
   const [invitation,setInvitation]=useState("");
-  const [dashboard,setDashboard]=useState("");
+  const peer=useRef<Window|null>(null);
+  const opening=useRef<Window|null>(null);
+  const [waiting,setWaiting]=useState(false);
   const [connected,setConnected]=useState("");
   const [status,setStatus]=useState("");
   const [feedback,setFeedback]=useState("");
@@ -34,7 +33,7 @@ export default function Backups({entries, edit, ready, blocked}:{
   const pending=useRef(false);
   const show=useCallback(()=>{if(!box.current?.open)box.current?.showModal();},[]);
   const send=useCallback((type:string, data:Record<string,unknown>={})=>{
-    if (connected && window.opener && !window.opener.closed) window.opener.postMessage({type,...data},connected);
+    if (connected && peer.current && !peer.current.closed) peer.current.postMessage({type,...data},connected);
   },[connected]);
   const trigger=useCallback(()=>{
     last.current="";
@@ -42,30 +41,57 @@ export default function Backups({entries, edit, ready, blocked}:{
   },[]);
   const disconnect=useCallback(()=>{
     send("cn:disconnect");
+    peer.current=null;
     clearTimeout(timeout.current);
     setConnected("");setStatus("");setBusy(false);last.current="";pending.current=false;
   },[send]);
-  useEffect(()=>{
-    try {
-      const value=localStorage.getItem(storageKey);
-      if (value) void trusted(value).then(ok=>{if(ok)setDashboard(value);});
-    } catch {}
-    if (location.hash==="#connect-backup" && window.opener) {
-      // This signal carries no content. The opener is verified before any data leaves this tab.
-      window.opener.postMessage({type:"cn:ready"},"*");
+  function startBackup() {
+    if (!ready || blocked) return;
+    setFeedback("");setStatus("");
+    const dashboard=window.open(dashboardUrl,"_blank");
+    if (!dashboard) {
+      setFeedback("Allow a new tab for this page, or open the dashboard and choose Connect reading list.");
+      return;
     }
-  },[]);
+    opening.current=dashboard;
+    setWaiting(true);
+  }
+  function cancelConnection() {
+    opening.current=null;
+    setWaiting(false);
+  }
   useEffect(()=>{
-    async function receive(e:MessageEvent) {
-      if (!window.opener || e.source!==window.opener) return;
+    if (!waiting) return;
+    const started=Date.now();
+    const poll=window.setInterval(()=>{
+      if (!opening.current) return;
+      if (opening.current.closed || Date.now()-started>120000) {
+        cancelConnection();
+        setFeedback("The tabs couldn’t connect. In the dashboard, choose Connect reading list, then Allow backup.");
+      }
+    },1000);
+    return ()=>clearInterval(poll);
+  },[waiting]);
+  useEffect(()=>{
+    function receive(e:MessageEvent) {
+      if (e.origin!==dashboardOrigin || !e.source) return;
       const msg=e.data;
-      if (!connected && msg?.type==="cn:hello" && location.hash==="#connect-backup") {
-        if (await trusted(e.origin)) {
-          setInvitation(e.origin);show();
+      if (!connected && opening.current && e.source===opening.current) {
+        if (msg?.type==="cn:dashboard") {
+          opening.current.postMessage({type:"cn:attach"},dashboardOrigin);
+        } else if (msg?.type==="cn:attached") {
+          peer.current=opening.current;
+          cancelConnection();
+          setFeedback("");setBusy(true);setConnected(dashboardOrigin);
         }
         return;
       }
-      if (!connected || e.origin!==connected) return;
+      if (!connected && !opening.current && msg?.type==="cn:hello" &&
+          e.source===window.opener && location.hash==="#connect-backup") {
+        setInvitation(e.origin);show();
+        return;
+      }
+      if (!connected || e.source!==peer.current) return;
       if (msg?.type==="cn:request") trigger();
       if (msg?.type==="cn:closed") disconnect();
       if (msg?.type==="cn:restore") {
@@ -77,18 +103,21 @@ export default function Backups({entries, edit, ready, blocked}:{
         pending.current=false;
         clearTimeout(timeout.current);
         setBusy(false);
-        setStatus(msg.type==="cn:saved"?"Backed up on "+new Date(msg.created).toLocaleString():
-          msg.type==="cn:empty"?"Waiting for your first note or read mark.":"Backup failed. Retry or download a copy.");
+        setStatus(msg.type==="cn:saved"?"Saved on the server · "+new Date(msg.created).toLocaleString():
+          msg.type==="cn:empty"?"Connected. Your first note or read mark will be backed up automatically.":"Backup failed. Retry or download a copy.");
       }
     }
     window.addEventListener("message",receive);
+    if (!connected && window.opener && location.hash==="#connect-backup") {
+      window.opener.postMessage({type:"cn:ready"},dashboardOrigin);
+    }
     return ()=>window.removeEventListener("message",receive);
   },[connected,show,trigger,disconnect]);
 
   useEffect(()=>{
     if (!connected) return;
     const check=window.setInterval(()=>{
-      if (!window.opener || window.opener.closed) disconnect();
+      if (!peer.current || peer.current.closed) disconnect();
     },1500);
     return ()=>clearInterval(check);
   },[connected,disconnect]);
@@ -128,14 +157,17 @@ export default function Backups({entries, edit, ready, blocked}:{
   },[entries,ready,blocked,connected,send,manual]);
 
   function accept() {
-    setDashboard(invitation);
-    try {localStorage.setItem(storageKey,invitation);}catch{}
+    if (!window.opener || window.opener.closed) {
+      setInvitation("");setFeedback("The dashboard closed. Choose Save to server to reconnect.");return;
+    }
+    peer.current=window.opener;
     window.opener.postMessage({type:"cn:connected"},invitation);
     setConnected(invitation);setInvitation("");setFeedback("");
     history.replaceState(null,"",location.pathname+location.search);
     box.current?.close();
   }
   function decline() {
+    if (waiting) cancelConnection();
     if (invitation) {
       window.opener?.postMessage({type:"cn:disconnect"},invitation);
       history.replaceState(null,"",location.pathname+location.search);
@@ -160,7 +192,7 @@ export default function Backups({entries, edit, ready, blocked}:{
     setFeedback(summary);setRestore(undefined);
     send("cn:restored",{summary});
   }
-  const ok=status.startsWith("Backed up");
+  const ok=status.startsWith("Saved on the server");
   return <>
     <button className="backupBtn" disabled={!ready} onClick={()=>{setFeedback("");show();}} title={status||"Back up or restore your notebook"}>
       {connected&&ok&&!busy?<CloudCheck size={17}/>:<Cloud size={17}/>}
@@ -182,18 +214,32 @@ export default function Backups({entries, edit, ready, blocked}:{
           <button onClick={()=>setRestore(undefined)}>Cancel</button></div>
       </> : <>
         {connected ? <>
-          <p>Automatic server backups are on while both tabs are open. Keep the backup dashboard open as you write.</p>
+          <h3>Server backup</h3>
+          <p>Automatic backups are on while both tabs are open.</p>
           <p role="status">{busy?"Backing up…":status}</p>
           <div className="backupActions">
-            <button className="noteButton" onClick={trigger} disabled={busy||blocked}>Back up now</button>
-            <button className="export" onClick={()=>window.opener?.focus()}>View history</button>
+            <button className="noteButton saveServer" onClick={trigger} disabled={busy||blocked}><Cloud size={17}/>Save to server</button>
+            <button className="export" onClick={()=>peer.current?.focus()}>View history</button>
             <button onClick={disconnect}>Disconnect</button>
           </div>
         </> : <>
-          <p>Notes save in this browser. Download a JSON copy to recover notes and reading progress on another device.</p>
-          {dashboard ? <a className="noteButton" href={dashboard+"/backups"} target="_blank" rel="noopener noreferrer">Open private backup dashboard</a> :
-            <p>For server backups, connect this browser from your private Crypto Notes backup dashboard.</p>}
+          <h3>Server backup</h3>
+          {waiting ? <>
+            <p role="status">Sign in to the private dashboard in the new tab. Your notes will save when it connects.</p>
+            <div className="backupActions">
+              <button className="noteButton" onClick={()=>opening.current?.focus()}>Go to dashboard</button>
+              <button onClick={cancelConnection}>Cancel</button>
+            </div>
+          </> : <>
+            <p>Save your notes and reading progress to the private dashboard. Sign in with the site owner’s account and keep both tabs open for automatic backups.</p>
+            <div className="backupActions">
+              <button className="noteButton saveServer" disabled={blocked} onClick={startBackup}><Cloud size={17}/>Save to server</button>
+              <a className="dashboardLink" href={dashboardUrl} target="_blank" rel="noopener noreferrer">Open backup dashboard</a>
+            </div>
+          </>}
         </>}
+        {feedback && <p role="status">{feedback}</p>}
+        <h3 className="fileHeading">File backup</h3>
         <div className="backupActions">
           <button className="export" onClick={()=>download(capture(entries))}><Download size={15}/>Download JSON</button>
           <button className="export" onClick={()=>input.current?.click()}><Upload size={15}/>Restore from file</button>
@@ -204,7 +250,7 @@ export default function Backups({entries, edit, ready, blocked}:{
         </div>
       </>}
       {blocked && <p role="alert">Resolve unsaved changes before continuing.</p>}
-      {feedback && <p role="status">{feedback}</p>}
+      {feedback && (invitation || restore) && <p role="status">{feedback}</p>}
     </dialog>
   </>;
 }
