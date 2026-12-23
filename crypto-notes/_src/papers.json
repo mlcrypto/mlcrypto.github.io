@@ -1,0 +1,100 @@
+[
+  {
+    "id": "000078",
+    "source": "https://github.com/anthropics/crypto-notes/blob/main/notes/000078-key-agreement-against-log-depth/key-agreement-against-log-depth.pdf",
+    "title": "Key Agreement against Logarithmic Depth, from NC ≠ NC¹",
+    "pdf": "./papers/000078-key-agreement-against-log-depth.pdf",
+    "pages": 23
+  },
+  {
+    "id": "000022",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000022-io-from-lpn",
+    "title": "Obfuscation from LPN Alone",
+    "pdf": "./papers/000022-io-from-lpn.pdf",
+    "pages": 20
+  },
+  {
+    "id": "000018",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000018-pke-from-three-xors",
+    "title": "Public-Key Encryption from Three XORs and an AND Gate",
+    "pdf": "./papers/000018-pke-from-three-xors.pdf",
+    "pages": 248
+  },
+  {
+    "id": "000019",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000019-walking-out-of-minicrypt",
+    "title": "Walking Out of Minicrypt",
+    "pdf": "./papers/000019-walking-out-of-minicrypt.pdf",
+    "pages": 29
+  },
+  {
+    "id": "000020",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000020-unconditional-pke",
+    "title": "Unconditional Fine-Grained Public-Key Encryption",
+    "pdf": "./papers/000020-unconditional-pke.pdf",
+    "pages": 27
+  },
+  {
+    "id": "000023",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000023-pke-from-shallow-ciphers",
+    "title": "Public-Key Encryption from Shallow Block Ciphers",
+    "pdf": "./papers/000023-pke-from-shallow-ciphers.pdf",
+    "pages": 52
+  },
+  {
+    "id": "000025",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000025-kem-from-constant-noise-lpn",
+    "title": "Key Encapsulation from Constant-Noise LPN and Syndrome Decoding",
+    "pdf": "./papers/000025-kem-from-constant-noise-lpn.pdf",
+    "pages": 51
+  },
+  {
+    "id": "000029",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000029-pke-from-noisy-3xor",
+    "title": "Public-Key Encryption from Noisy 3-XOR at Constant Noise",
+    "pdf": "./papers/000029-pke-from-noisy-3xor.pdf",
+    "pages": 36
+  },
+  {
+    "id": "000030",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000030-fhe-from-sparse-lpn",
+    "title": "Leveled Fully Homomorphic Encryption from Sparse LPN",
+    "pdf": "./papers/000030-fhe-from-sparse-lpn.pdf",
+    "pages": 23
+  },
+  {
+    "id": "000031",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000031-pke-from-near-linear-goldreich",
+    "title": "Public-Key Encryption from Goldreich’s Function without Polynomial Stretch",
+    "pdf": "./papers/000031-pke-from-near-linear-goldreich.pdf",
+    "pages": 59
+  },
+  {
+    "id": "000038",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000038-pke-from-spn-key-recovery",
+    "title": "Public-Key Encryption from Key Recovery for an Ordinary Cipher",
+    "pdf": "./papers/000038-pke-from-spn-key-recovery.pdf",
+    "pages": 49
+  },
+  {
+    "id": "000039",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000039-pke-from-circular-shallow-cipher",
+    "title": "A Shallow Cipher That Can Encrypt Its Own Key Gives Public-Key Encryption",
+    "pdf": "./papers/000039-pke-from-circular-shallow-cipher.pdf",
+    "pages": 21
+  },
+  {
+    "id": "000055",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000055-lpn-to-lwe",
+    "title": "LPN Implies LWE with a Small Modulus",
+    "pdf": "./papers/000055-lpn-to-lwe.pdf",
+    "pages": 41
+  },
+  {
+    "id": "000066",
+    "source": "https://github.com/anthropics/crypto-notes/tree/main/notes/000066-pke-from-number-partitioning",
+    "title": "Public-Key Encryption from Number Partitioning",
+    "pdf": "./papers/000066-pke-from-number-partitioning.pdf",
+    "pages": 15
+  }
+]

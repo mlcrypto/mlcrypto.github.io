@@ -1,0 +1,13 @@
+{
+  "name": "mlcrypto-reading-list",
+  "private": true,
+  "scripts": {
+    "build": "esbuild index.tsx --bundle --platform=browser --format=esm --target=es2020 --jsx=automatic --minify --external:./pdfjs/reader.js --outfile=../app.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.0",
+    "lucide-react": "1.31.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
+  }
+}
